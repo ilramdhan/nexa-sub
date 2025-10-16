@@ -6,6 +6,8 @@ import (
 	"nexa-sub/backend/internal/auth"
 	"nexa-sub/backend/internal/config"
 	"nexa-sub/backend/internal/database"
+	"nexa-sub/backend/internal/middleware"
+	"nexa-sub/backend/internal/task"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"
@@ -27,9 +29,17 @@ func main() {
 	authService := auth.NewService(authRepo, cfg)
 	authHandler := auth.NewHandler(authService, cfg)
 
+	taskRepo := task.NewRepository(database.DB)
+	taskService := task.NewService(taskRepo)
+	taskHandler := task.NewHandler(taskService)
+
 	api := app.Group(fmt.Sprintf("/api/%s", cfg.APIVersion))
 
 	authHandler.RegisterRoutes(api)
+
+	jwtMiddleware := middleware.Protected(cfg)
+	taskRoutes := api.Group("/tasks", jwtMiddleware)
+	taskHandler.RegisterRoutes(taskRoutes)
 
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{
