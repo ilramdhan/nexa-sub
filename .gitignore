@@ -1,0 +1,25 @@
+# --- Go ---
+/bin/
+/build/
+/dist/
+/out/
+/tmp/
+/coverage.out
+*.test
+*.exe
+*.out
+*.log
+
+# Go modules cache (jika kamu pakai vendor)
+vendor/
+
+# --- OS trash ---
+.DS_Store
+Thumbs.db
+
+# --- JetBrains / GoLand ---
+.idea/
+*.iml
+
+# --- Local env & notes (jangan pernah ke repo) ---
+.env
