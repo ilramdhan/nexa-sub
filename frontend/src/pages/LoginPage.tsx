@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import { toast } from "sonner";
 
@@ -35,8 +35,11 @@ const LoginPage = () => {
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
+        <CardHeader className="text-center">
+          <Link to="/" className="text-2xl font-bold">
+              NexaTasks
+          </Link>
+          <CardTitle className="text-xl pt-4">Login</CardTitle>
           <CardDescription>
             Enter your username below to login to your account.
           </CardDescription>

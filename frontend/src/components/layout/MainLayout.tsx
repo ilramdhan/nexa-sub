@@ -1,4 +1,4 @@
-import { Outlet, Link, useNavigate } from "react-router-dom";
+import { Outlet, Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -8,13 +8,11 @@ import { Menu, X } from "lucide-react";
 
 const MainLayout = () => {
   const { isAuthenticated, user, logout } = useAuth();
-  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLogout = () => {
-    logout();
     toast.success("You have been logged out.");
-    navigate("/", { replace: true });
+    logout();
   };
 
   return (
