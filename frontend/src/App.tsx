@@ -1,9 +1,9 @@
 import { Route, Routes } from "react-router-dom";
 import MainLayout from "@/components/layout/MainLayout";
+import LoginPage from "@/pages/LoginPage";
 
 // Placeholder pages
 const HomePage = () => <div>Home Page</div>;
-const LoginPage = () => <div>Login Page</div>;
 const RegisterPage = () => <div>Register Page</div>;
 const DashboardPage = () => <div>Dashboard Page</div>;
 
