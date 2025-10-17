@@ -72,40 +72,43 @@ func (h *Handler) CreateTask(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusCreated).JSON(resp)
 }
 
-// GetTasks retrieves tasks. If the user is an admin, it returns all tasks. Otherwise, only the user's tasks.
-// @Summary      Get tasks (user or admin)
-// @Description  Retrieves a list of tasks. Admins get all tasks, users get only their own.
+// GetTasks retrieves tasks with filtering, sorting, and pagination.
+// @Summary      Get tasks with query parameters
+// @Description  Retrieves a paginated list of tasks based on query parameters. Admins get all tasks, users get only their own.
 // @Tags         Tasks
 // @Produce      json
 // @Security     ApiKeyAuth
-// @Success      200  {array}   dto.TaskResponse
-// @Failure      401  {object}  map[string]string
-// @Failure      500  {object}  map[string]string
+// @Param        status   query     string  false  "Filter by status (e.g., 'To Do', 'In Progress', 'Done')"
+// @Param        sort_by  query     string  false  "Sort by field (e.g., 'deadline asc', 'created_at desc')"
+// @Param        search   query     string  false  "Search term for title or description"
+// @Param        page     query     int     false  "Page number for pagination" default(1)
+// @Param        limit    query     int     false  "Number of items per page" default(10)
+// @Success      200      {object}  dto.PaginatedTasksResponse
+// @Failure      401      {object}  map[string]string
+// @Failure      500      {object}  map[string]string
 // @Router       /tasks [get]
 func (h *Handler) GetTasks(c *fiber.Ctx) error {
 	userID := c.Locals("user_id").(float64)
 	role := c.Locals("role").(string)
 
-	tasks, err := h.Service.GetTasks(uint(userID), role)
+	query := new(dto.TaskQuery)
+	if err := c.QueryParser(query); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid query parameters"})
+	}
+
+	if query.Page == 0 {
+		query.Page = 1
+	}
+	if query.Limit == 0 {
+		query.Limit = 10
+	}
+
+	paginatedResponse, err := h.Service.GetTasks(uint(userID), role, query)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to retrieve tasks"})
 	}
 
-	var resp []dto.TaskResponse
-	for _, task := range tasks {
-		resp = append(resp, dto.TaskResponse{
-			ID:          task.ID,
-			UserID:      task.UserID,
-			Title:       task.Title,
-			Description: task.Description,
-			Status:      string(task.Status),
-			Deadline:    task.Deadline,
-			CreatedAt:   task.CreatedAt,
-			UpdatedAt:   task.UpdatedAt,
-		})
-	}
-
-	return c.Status(fiber.StatusOK).JSON(resp)
+	return c.Status(fiber.StatusOK).JSON(paginatedResponse)
 }
 
 // GetTaskByID retrieves a single task by its ID.

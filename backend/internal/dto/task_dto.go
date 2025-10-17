@@ -25,3 +25,18 @@ type TaskResponse struct {
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 }
+
+type TaskQuery struct {
+	Status string `query:"status"`
+	SortBy string `query:"sort_by"`
+	Search string `query:"search"`
+	Page   int    `query:"page"`
+	Limit  int    `query:"limit"`
+}
+
+type PaginatedTasksResponse struct {
+	Tasks []TaskResponse `json:"tasks"`
+	Total int64          `json:"total"`
+	Page  int            `json:"page"`
+	Limit int            `json:"limit"`
+}
