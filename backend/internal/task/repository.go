@@ -75,7 +75,7 @@ func (r *repository) buildQuery(db *gorm.DB, userID *uint, query *dto.TaskQuery,
 
 	if query.Search != "" {
 		searchQuery := "%" + query.Search + "%"
-		db = db.Where("title LIKE ? OR description LIKE ?", searchQuery, searchQuery)
+		db = db.Where("title ILIKE ? OR description ILIKE ?", searchQuery, searchQuery)
 	}
 
 	if !forCount {

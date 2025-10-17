@@ -15,3 +15,16 @@ export interface PaginatedTasksResponse {
   page: number;
   limit: number;
 }
+
+export interface CreateTaskPayload {
+  title: string;
+  description?: string;
+  deadline?: string;
+}
+
+export interface UpdateTaskPayload {
+  title?: string;
+  description?: string;
+  status?: 'To Do' | 'In Progress' | 'Done';
+  deadline?: string;
+}
