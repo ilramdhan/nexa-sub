@@ -1,6 +1,6 @@
-import { createContext, useContext, useState, useEffect, ReactNode, useMemo, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode, useMemo, useCallback } from 'react';
 import { loginUser } from '@/services/authService';
-import type { User, LoginCredentials, LoginResponse } from '@/types/auth';
+import type { User, LoginCredentials } from '@/types/auth';
 
 interface AuthContextType {
   user: User | null;
@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = useCallback(async (credentials: LoginCredentials) => {
     try {
       const data = await loginUser(credentials);
-      const userData = { id: data.id, name: data.name, role: data.role };
+      const userData = { id: data.id, name: data.name, username: data.username, role: data.role };
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(userData));
       setToken(data.token);

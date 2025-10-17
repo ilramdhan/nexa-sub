@@ -80,10 +80,11 @@ func (s *service) Login(req *dto.LoginRequest) (*dto.LoginResponse, error) {
 	}
 
 	return &dto.LoginResponse{
-		Token: tokenString,
-		ID:    user.ID,
-		Name:  user.Name,
-		Role:  user.Role,
+		Token:    tokenString,
+		ID:       user.ID,
+		Name:     user.Name,
+		Username: user.Username,
+		Role:     user.Role,
 	}, nil
 }
 

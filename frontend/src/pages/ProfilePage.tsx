@@ -11,41 +11,38 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { updatePassword } from "@/services/authService";
 import { useState } from "react";
+import { toast } from "sonner";
 
 const ProfilePage = () => {
   const { user } = useAuth();
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setSuccess("");
 
     if (newPassword.length < 6) {
-      setError("New password must be at least 6 characters long.");
+      toast.error("New password must be at least 6 characters long.");
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError("New passwords do not match.");
+      toast.error("New passwords do not match.");
       return;
     }
 
     try {
       await updatePassword({ old_password: oldPassword, new_password: newPassword });
-      setSuccess("Password updated successfully!");
+      toast.success("Password updated successfully!");
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (err: any) {
       if (err.response && err.response.data && err.response.data.error) {
-        setError(err.response.data.error);
+        toast.error(err.response.data.error);
       } else {
-        setError("Failed to update password. Please try again.");
+        toast.error("Failed to update password. Please try again.");
       }
       console.error(err);
     }
@@ -72,8 +69,6 @@ const ProfilePage = () => {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleUpdatePassword} className="space-y-4">
-            {error && <p className="text-sm text-red-500">{error}</p>}
-            {success && <p className="text-sm text-green-500">{success}</p>}
             <div className="grid gap-2">
               <Label htmlFor="old-password">Old Password</Label>
               <Input

@@ -11,36 +11,31 @@ import { Label } from "@/components/ui/label";
 import { registerUser } from "@/services/authService";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { toast } from "sonner";
 
 const RegisterPage = () => {
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const navigate = useNavigate();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setSuccess("");
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters long.");
+      toast.error("Password must be at least 6 characters long.");
       return;
     }
 
     try {
       await registerUser({ name, username, password });
-      setSuccess("Registration successful! Redirecting to login...");
-      setTimeout(() => {
-        navigate("/login");
-      }, 2000);
+      toast.success("Registration successful! You can now log in.");
+      navigate("/login");
     } catch (err: any) {
       if (err.response && err.response.data && err.response.data.error) {
-        setError(err.response.data.error);
+        toast.error(err.response.data.error);
       } else {
-        setError("Registration failed. Please try again later.");
+        toast.error("Registration failed. Please try again later.");
       }
       console.error(err);
     }
@@ -58,8 +53,6 @@ const RegisterPage = () => {
         <CardContent>
           <form onSubmit={handleRegister}>
             <div className="grid gap-4">
-              {error && <p className="text-red-500 text-sm">{error}</p>}
-              {success && <p className="text-green-500 text-sm">{success}</p>}
               <div className="grid gap-2">
                 <Label htmlFor="name">Name</Label>
                 <Input
