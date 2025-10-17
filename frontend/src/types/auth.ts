@@ -1,3 +1,14 @@
+export interface UpdatePasswordCredentials {
+  old_password: string;
+  new_password: string;
+}
+
+export interface RegisterCredentials {
+  name: string;
+  username: string;
+  password: string;
+}
+
 export interface LoginCredentials {
   username: string;
   password: string;
