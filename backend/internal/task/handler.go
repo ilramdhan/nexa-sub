@@ -130,8 +130,9 @@ func (h *Handler) GetTaskByID(c *fiber.Ctx) error {
 	}
 
 	userID := c.Locals("user_id").(float64)
+	role := c.Locals("role").(string)
 
-	task, err := h.Service.GetTaskByID(uint(id), uint(userID))
+	task, err := h.Service.GetTaskByID(uint(id), uint(userID), role)
 	if err != nil {
 		if err == ErrNotFound {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
@@ -187,8 +188,9 @@ func (h *Handler) UpdateTask(c *fiber.Ctx) error {
 	}
 
 	userID := c.Locals("user_id").(float64)
+	role := c.Locals("role").(string)
 
-	task, err := h.Service.UpdateTask(uint(id), uint(userID), &req)
+	task, err := h.Service.UpdateTask(uint(id), uint(userID), role, &req)
 	if err != nil {
 		if err == ErrNotFound {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})
@@ -232,8 +234,9 @@ func (h *Handler) DeleteTask(c *fiber.Ctx) error {
 	}
 
 	userID := c.Locals("user_id").(float64)
+	role := c.Locals("role").(string)
 
-	err = h.Service.DeleteTask(uint(id), uint(userID))
+	err = h.Service.DeleteTask(uint(id), uint(userID), role)
 	if err != nil {
 		if err == ErrNotFound {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": err.Error()})

@@ -1,0 +1,468 @@
+basePath: /api/v1
+definitions:
+  dto.CreateTaskRequest:
+    properties:
+      deadline:
+        type: string
+      description:
+        type: string
+      title:
+        type: string
+    required:
+    - title
+    type: object
+  dto.LoginRequest:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  dto.LoginResponse:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      role:
+        type: string
+      token:
+        type: string
+    type: object
+  dto.PaginatedTasksResponse:
+    properties:
+      limit:
+        type: integer
+      page:
+        type: integer
+      tasks:
+        items:
+          $ref: '#/definitions/dto.TaskResponse'
+        type: array
+      total:
+        type: integer
+    type: object
+  dto.RegisterRequest:
+    properties:
+      name:
+        type: string
+      password:
+        minLength: 6
+        type: string
+      role:
+        type: string
+      username:
+        type: string
+    required:
+    - name
+    - password
+    - username
+    type: object
+  dto.TaskResponse:
+    properties:
+      created_at:
+        type: string
+      deadline:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      status:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  dto.UpdatePasswordRequest:
+    properties:
+      new_password:
+        minLength: 6
+        type: string
+      old_password:
+        type: string
+    required:
+    - new_password
+    - old_password
+    type: object
+  dto.UpdateTaskRequest:
+    properties:
+      deadline:
+        type: string
+      description:
+        type: string
+      status:
+        enum:
+        - To Do
+        - In Progress
+        - Done
+        type: string
+      title:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+  description: This is the API for the Nexa Task Management System.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  title: Task Management System API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates a user with username and password, and returns a
+        JWT token upon success.
+      parameters:
+      - description: Credentials to log in
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.LoginResponse'
+        "400":
+          description: '{\"error\": \"Invalid request body or validation error\"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{\"error\": \"Invalid credentials\"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{\"error\": \"Failed to login\"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Logs in a user
+      tags:
+      - Auth
+  /auth/password:
+    put:
+      consumes:
+      - application/json
+      description: Updates the password for the currently logged-in user.
+      parameters:
+      - description: Old and new password
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdatePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{\"message\": \"Password updated successfully\"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: '{\"error\": \"Invalid request body or validation error\"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{\"error\": \"Unauthorized or invalid old password\"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{\"error\": \"Internal server error\"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Update user password
+      tags:
+      - Auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new user account with a name, username, and password.
+      parameters:
+      - description: Payload to register a new user
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: '{\"message\": \"User registered successfully\"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: '{\"error\": \"Invalid request body or validation error\"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{\"error\": \"Failed to register user\"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Register a new user
+      tags:
+      - Auth
+  /tasks:
+    get:
+      description: Retrieves a paginated list of tasks based on query parameters.
+        Admins get all tasks, users get only their own.
+      parameters:
+      - description: Filter by status (e.g., 'To Do', 'In Progress', 'Done')
+        in: query
+        name: status
+        type: string
+      - description: Sort by field (e.g., 'deadline asc', 'created_at desc')
+        in: query
+        name: sort_by
+        type: string
+      - description: Search term for title or description
+        in: query
+        name: search
+        type: string
+      - default: 1
+        description: Page number for pagination
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Number of items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.PaginatedTasksResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get tasks with query parameters
+      tags:
+      - Tasks
+    post:
+      consumes:
+      - application/json
+      description: Adds a new task to the user's task list.
+      parameters:
+      - description: Task details
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.TaskResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Create a new task
+      tags:
+      - Tasks
+  /tasks/{id}:
+    delete:
+      description: Deletes a task by its ID, if it belongs to the user.
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Delete a task
+      tags:
+      - Tasks
+    get:
+      description: Retrieves details of a single task by its ID, if it belongs to
+        the user.
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TaskResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get a single task
+      tags:
+      - Tasks
+    put:
+      consumes:
+      - application/json
+      description: Updates the details of an existing task, if it belongs to the user.
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Task details to update
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TaskResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Update a task
+      tags:
+      - Tasks
+securityDefinitions:
+  ApiKeyAuth:
+    description: '"Type ''Bearer'' followed by a space and the JWT token."'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

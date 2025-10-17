@@ -16,9 +16,9 @@ var (
 type Service interface {
 	CreateTask(userID uint, req *dto.CreateTaskRequest) (*models.Task, error)
 	GetTasks(userID uint, role string, query *dto.TaskQuery) (*dto.PaginatedTasksResponse, error)
-	GetTaskByID(taskID, userID uint) (*models.Task, error)
-	UpdateTask(taskID, userID uint, req *dto.UpdateTaskRequest) (*models.Task, error)
-	DeleteTask(taskID, userID uint) error
+	GetTaskByID(taskID, userID uint, role string) (*models.Task, error)
+	UpdateTask(taskID, userID uint, role string, req *dto.UpdateTaskRequest) (*models.Task, error)
+	DeleteTask(taskID, userID uint, role string) error
 }
 
 type service struct {
@@ -90,7 +90,7 @@ func (s *service) GetTasks(userID uint, role string, query *dto.TaskQuery) (*dto
 	}, nil
 }
 
-func (s *service) GetTaskByID(taskID, userID uint) (*models.Task, error) {
+func (s *service) GetTaskByID(taskID, userID uint, role string) (*models.Task, error) {
 	task, err := s.repo.FindByID(taskID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -99,15 +99,16 @@ func (s *service) GetTaskByID(taskID, userID uint) (*models.Task, error) {
 		return nil, err
 	}
 
-	if task.UserID != userID {
+	// Allow access if user is admin or the owner of the task
+	if role != "admin" && task.UserID != userID {
 		return nil, ErrForbidden
 	}
 
 	return task, nil
 }
 
-func (s *service) UpdateTask(taskID, userID uint, req *dto.UpdateTaskRequest) (*models.Task, error) {
-	task, err := s.GetTaskByID(taskID, userID)
+func (s *service) UpdateTask(taskID, userID uint, role string, req *dto.UpdateTaskRequest) (*models.Task, error) {
+	task, err := s.GetTaskByID(taskID, userID, role)
 	if err != nil {
 		return nil, err
 	}
@@ -131,8 +132,8 @@ func (s *service) UpdateTask(taskID, userID uint, req *dto.UpdateTaskRequest) (*
 	return task, nil
 }
 
-func (s *service) DeleteTask(taskID, userID uint) error {
-	task, err := s.GetTaskByID(taskID, userID)
+func (s *service) DeleteTask(taskID, userID uint, role string) error {
+	task, err := s.GetTaskByID(taskID, userID, role)
 	if err != nil {
 		return err
 	}

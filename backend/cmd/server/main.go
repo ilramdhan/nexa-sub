@@ -8,14 +8,30 @@ import (
 	"nexa-sub/backend/internal/database"
 	"nexa-sub/backend/internal/middleware"
 	"nexa-sub/backend/internal/task"
+	"strconv"
+	"time"
+
+	_ "nexa-sub/backend/docs" // Necessary for swag init
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/gofiber/fiber/v2/middleware/logger"
-	"strconv"
-	"time"
+	swagger "github.com/swaggo/fiber-swagger"
 )
 
+// @title Task Management System API
+// @version 1.0
+// @description This is the API for the Nexa Task Management System.
+// @contact.name API Support
+// @contact.email support@example.com
+// @license.name Apache 2.0
+// @license.url http://www.apache.org/licenses/LICENSE-2.0.html
+// @host localhost:8080
+// @BasePath /api/v1
+// @securityDefinitions.apikey ApiKeyAuth
+// @in header
+// @name Authorization
+// @description "Type 'Bearer' followed by a space and the JWT token."
 func main() {
 	cfg, err := config.LoadConfig()
 	if err != nil {
@@ -51,6 +67,8 @@ func main() {
 	jwtMiddleware := middleware.Protected(cfg)
 	taskRoutes := api.Group("/tasks", jwtMiddleware)
 	taskHandler.RegisterRoutes(taskRoutes)
+
+	app.Get("/swagger/*", swagger.WrapHandler)
 
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{

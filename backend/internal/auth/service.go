@@ -42,7 +42,11 @@ func (s *service) Register(req *dto.RegisterRequest) error {
 		Name:     req.Name,
 		Username: req.Username,
 		Password: string(hashedPassword),
-		Role:     "user",
+		Role:     req.Role,
+	}
+
+	if newUser.Role == "" {
+		newUser.Role = "user"
 	}
 
 	return s.repo.CreateUser(newUser)
