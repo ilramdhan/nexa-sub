@@ -18,11 +18,13 @@ export interface LoginResponse {
   token: string;
   id: number;
   name: string;
+  username: string;
   role: string;
 }
 
 export interface User {
   id: number;
   name: string;
+  username: string;
   role: string;
 }

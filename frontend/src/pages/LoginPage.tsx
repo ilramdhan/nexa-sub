@@ -12,21 +12,22 @@ import { useAuth } from "@/context/AuthContext";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { toast } from "sonner";
+
 const LoginPage = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
     try {
       await login({ username, password });
+      toast.success("Login successful!");
       navigate("/dashboard");
     } catch (err) {
-      setError("Login failed. Please check your username and password.");
+      toast.error("Login failed. Please check your username and password.");
       console.error(err);
     }
   };
@@ -43,7 +44,6 @@ const LoginPage = () => {
         <CardContent>
           <form onSubmit={handleLogin}>
             <div className="grid gap-4">
-              {error && <p className="text-red-500 text-sm">{error}</p>}
               <div className="grid gap-2">
                 <Label htmlFor="username">Username</Label>
                 <Input
