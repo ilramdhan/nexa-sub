@@ -44,8 +44,11 @@ const RegisterPage = () => {
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Register</CardTitle>
+        <CardHeader className="text-center">
+          <Link to="/" className="text-2xl font-bold">
+              NexaTasks
+          </Link>
+          <CardTitle className="text-xl pt-4">Register</CardTitle>
           <CardDescription>
             Create a new account to manage your tasks.
           </CardDescription>

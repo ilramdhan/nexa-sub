@@ -54,6 +54,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem('user');
     setToken(null);
     setUser(null);
+    // Force a reload to the root to clear all state and ensure redirect
+    window.location.href = '/';
   }, []);
 
   const value = useMemo(() => ({
