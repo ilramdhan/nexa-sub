@@ -6,37 +6,36 @@ import DashboardPage from "@/pages/DashboardPage";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ProfilePage from "@/pages/ProfilePage";
 import { useAuth } from "@/context/AuthContext";
-
-// Placeholder page
-const HomePage = () => <div>Home Page - Public</div>;
+import LandingPage from "@/pages/LandingPage";
 
 function App() {
   const { isAuthenticated } = useAuth();
 
   return (
     <Routes>
-      <Route element={<MainLayout />}>
-        {/* Public Routes */}
-        <Route path="/" element={<HomePage />} />
+      {/* Public routes with no main layout */}
+      <Route 
+        path="/" 
+        element={<LandingPage />} 
+      />
+      <Route 
+        path="/login" 
+        element={isAuthenticated ? <Navigate to="/dashboard" /> : <LoginPage />}
+      />
+      <Route 
+        path="/register" 
+        element={isAuthenticated ? <Navigate to="/dashboard" /> : <RegisterPage />}
+      />
 
-        {/* Redirect authenticated users from login/register */}
-        <Route 
-          path="/login" 
-          element={isAuthenticated ? <Navigate to="/dashboard" /> : <LoginPage />}
-        />
-        <Route 
-          path="/register" 
-          element={isAuthenticated ? <Navigate to="/dashboard" /> : <RegisterPage />}
-        />
-
-        {/* Protected Routes */}
-        <Route element={<ProtectedRoute />}>
+      {/* Protected routes with the main layout */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           {/* Other protected routes can be added here */}
         </Route>
-
       </Route>
+
     </Routes>
   );
 }
