@@ -10,7 +10,10 @@ import (
 	"nexa-sub/backend/internal/task"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/gofiber/fiber/v2/middleware/logger"
+	"strconv"
+	"time"
 )
 
 func main() {
@@ -24,6 +27,14 @@ func main() {
 
 	app := fiber.New()
 	app.Use(logger.New())
+
+	requests, _ := strconv.Atoi(cfg.RateLimiterRequests)
+	duration, _ := strconv.Atoi(cfg.RateLimiterDurationMinutes)
+
+	app.Use(limiter.New(limiter.Config{
+		Max:        requests,
+		Expiration: time.Duration(duration) * time.Minute,
+	}))
 
 	authRepo := auth.NewRepository(database.DB)
 	authService := auth.NewService(authRepo, cfg)

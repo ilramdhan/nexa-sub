@@ -15,7 +15,7 @@ var (
 
 type Service interface {
 	CreateTask(userID uint, req *dto.CreateTaskRequest) (*models.Task, error)
-	GetTasks(userID uint, role string) ([]models.Task, error)
+	GetTasks(userID uint, role string, query *dto.TaskQuery) (*dto.PaginatedTasksResponse, error)
 	GetTaskByID(taskID, userID uint) (*models.Task, error)
 	UpdateTask(taskID, userID uint, req *dto.UpdateTaskRequest) (*models.Task, error)
 	DeleteTask(taskID, userID uint) error
@@ -36,6 +36,7 @@ func (s *service) CreateTask(userID uint, req *dto.CreateTaskRequest) (*models.T
 		Description: req.Description,
 		Status:      models.ToDo,
 		Deadline:    req.Deadline,
+		CreatedBy:   userID,
 	}
 
 	if err := s.repo.Create(task); err != nil {
@@ -44,11 +45,49 @@ func (s *service) CreateTask(userID uint, req *dto.CreateTaskRequest) (*models.T
 	return task, nil
 }
 
-func (s *service) GetTasks(userID uint, role string) ([]models.Task, error) {
+func (s *service) GetTasks(userID uint, role string, query *dto.TaskQuery) (*dto.PaginatedTasksResponse, error) {
+	var tasks []models.Task
+	var total int64
+	var err error
+
 	if role == "admin" {
-		return s.repo.FindAll()
+		tasks, err = s.repo.FindAll(query)
+		if err != nil {
+			return nil, err
+		}
+		total, err = s.repo.Count(nil, query)
+	} else {
+		tasks, err = s.repo.FindAllByUserID(userID, query)
+		if err != nil {
+			return nil, err
+		}
+		total, err = s.repo.Count(&userID, query)
 	}
-	return s.repo.FindAllByUserID(userID)
+
+	if err != nil {
+		return nil, err
+	}
+
+	var taskResponses []dto.TaskResponse
+	for _, task := range tasks {
+		taskResponses = append(taskResponses, dto.TaskResponse{
+			ID:          task.ID,
+			UserID:      task.UserID,
+			Title:       task.Title,
+			Description: task.Description,
+			Status:      string(task.Status),
+			Deadline:    task.Deadline,
+			CreatedAt:   task.CreatedAt,
+			UpdatedAt:   task.UpdatedAt,
+		})
+	}
+
+	return &dto.PaginatedTasksResponse{
+		Tasks: taskResponses,
+		Total: total,
+		Page:  query.Page,
+		Limit: query.Limit,
+	}, nil
 }
 
 func (s *service) GetTaskByID(taskID, userID uint) (*models.Task, error) {
